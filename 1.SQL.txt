@@ -1,4 +1,4 @@
-
+SQL
 
 (a) Ventas totales por cada representante de ventas
 SELECT 
@@ -51,6 +51,7 @@ SELECT
     RANK() OVER (ORDER BY total_sales DESC) AS ranking
 FROM genre_sales
 ORDER BY ranking;
+
 
 (d) Ventas del día y ventas del día anterior
 WITH daily_sales AS (

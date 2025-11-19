@@ -1,0 +1,68 @@
+
+
+(a) Ventas totales por cada representante de ventas
+SELECT 
+    e.employee_id,
+    e.first_name || ' ' || e.last_name AS sales_rep,
+    SUM(i.total) AS total_sales
+FROM employee e
+JOIN customer c
+    ON e.employee_id = c.support_rep_id
+JOIN invoice i
+    ON c.customer_id = i.customer_id
+GROUP BY e.employee_id, sales_rep
+ORDER BY total_sales DESC;
+
+
+(b) Artista con mayor cantidad de apariciones en playlists
+SELECT 
+    ar.artist_id,
+    ar.name AS artist_name,
+    COUNT(*) AS total_playlist_inclusions
+FROM artist ar
+JOIN album al 
+    ON ar.artist_id = al.artist_id
+JOIN track t 
+    ON al.album_id = t.album_id
+JOIN playlist_track pt
+    ON t.track_id = pt.track_id
+GROUP BY ar.artist_id, artist_name
+ORDER BY total_playlist_inclusions DESC
+LIMIT 1;
+
+
+(c) Ventas totales por género + ranking
+WITH genre_sales AS (
+    SELECT 
+        g.genre_id,
+        g.name AS genre_name,
+        SUM(il.unit_price * il.quantity) AS total_sales
+    FROM genre g
+    JOIN track t 
+        ON g.genre_id = t.genre_id
+    JOIN invoice_line il
+        ON t.track_id = il.track_id
+    GROUP BY g.genre_id, genre_name
+)
+SELECT
+    genre_id,
+    genre_name,
+    total_sales,
+    RANK() OVER (ORDER BY total_sales DESC) AS ranking
+FROM genre_sales
+ORDER BY ranking;
+
+(d) Ventas del día y ventas del día anterior
+WITH daily_sales AS (
+    SELECT
+        DATE(invoice_date) AS date,
+        SUM(total) AS sales_day
+    FROM invoice
+    GROUP BY DATE(invoice_date)
+)
+SELECT
+    ds.date,
+    ds.sales_day,
+    LAG(ds.sales_day, 1) OVER (ORDER BY ds.date) AS sales_yesterday
+FROM daily_sales ds
+ORDER BY ds.date;
